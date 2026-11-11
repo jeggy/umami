@@ -39,19 +39,9 @@ export async function loginViaApi(
   };
 }
 
-export async function loginPage(page: Page, request: APIRequestContext): Promise<Auth> {
-  const auth = await loginViaApi(request);
-
-  // Init scripts run on every page load. Inject the token only on the first one, so a
-  // logout (which reloads /login) is not immediately undone.
-  await page.addInitScript(token => {
-    if (!window.sessionStorage.getItem('e2e.auth-injected')) {
-      window.localStorage.setItem('umami.auth', JSON.stringify(token));
-      window.sessionStorage.setItem('e2e.auth-injected', '1');
-    }
-  }, auth.token);
-
-  return auth;
+export async function loginPage(page: Page, _request?: APIRequestContext): Promise<Auth> {
+  // Signing in through the page's own request context puts the session cookie in the browser.
+  return loginViaApi(page.context().request);
 }
 
 export async function logout(page: Page) {
